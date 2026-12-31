@@ -1,0 +1,23 @@
+{
+  "name": "roblox-go-violet",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "include": {
+        "$path": "out/include"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "out/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "out/client"
+        }
+      }
+    }
+  }
+}

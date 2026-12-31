@@ -1,0 +1,113 @@
+{
+  "name": "roblox-go",
+  "displayName": "roblox-go (rbxgoc)",
+  "description": "Compile Go to Roblox Luau with rbxgoc — build, watch mode, type checking, and Violet framework support.",
+  "version": "0.2.0",
+  "publisher": "roblox-go",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:go",
+    "workspaceContains:default.project.json"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "roblox-go.build",
+        "title": "roblox-go: Build Project",
+        "icon": "$(play)"
+      },
+      {
+        "command": "roblox-go.buildCheck",
+        "title": "roblox-go: Build & Type Check (-check)",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "roblox-go.startWatch",
+        "title": "roblox-go: Start Watch Mode (--watch)",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "roblox-go.stopWatch",
+        "title": "roblox-go: Stop Watch Mode",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "roblox-go.compileFile",
+        "title": "roblox-go: Compile Current File",
+        "icon": "$(file-code)"
+      },
+      {
+        "command": "roblox-go.previewLuau",
+        "title": "roblox-go: Preview Compiled Luau",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "roblox-go.init",
+        "title": "roblox-go: Initialize New Project",
+        "icon": "$(folder-opened)"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "go",
+        "path": "./snippets/roblox-go.json"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "when": "resourceLangId == go",
+          "command": "roblox-go.previewLuau",
+          "group": "navigation"
+        },
+        {
+          "when": "resourceLangId == go",
+          "command": "roblox-go.compileFile",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "roblox-go",
+      "properties": {
+        "roblox-go.compilerPath": {
+          "type": "string",
+          "default": "rbxgoc",
+          "description": "Path to the rbxgoc executable (defaults to searching PATH or workspace root rbxgoc.exe)."
+        },
+        "roblox-go.srcDir": {
+          "type": "string",
+          "default": "src",
+          "description": "Source directory containing .go files."
+        },
+        "roblox-go.outDir": {
+          "type": "string",
+          "default": "out",
+          "description": "Output directory for compiled .luau files."
+        },
+        "roblox-go.checkOnBuild": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run `go vet` cross-package type checking on every build (-check)."
+        },
+        "roblox-go.debugComments": {
+          "type": "boolean",
+          "default": false,
+          "description": "Emit `-- file.go:line` source comments in compiled Luau (-debug)."
+        },
+        "roblox-go.autoWatch": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically start rbxgoc --watch when opening a workspace with default.project.json."
+        }
+      }
+    }
+  }
+}

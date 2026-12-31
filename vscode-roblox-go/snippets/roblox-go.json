@@ -1,0 +1,63 @@
+{
+  "Violet Service": {
+    "prefix": "rservice",
+    "body": [
+      "type ${1:MyService} struct{}",
+      "",
+      "func (s *${1:MyService}) OnInit() {",
+      "\t$2",
+      "}",
+      "",
+      "func (s *${1:MyService}) OnStart() {",
+      "\t$3",
+      "}",
+      "",
+      "// violet.RegisterService(\"${1:MyService}\", &${1:MyService}{})"
+    ],
+    "description": "Create a Violet server service with OnInit and OnStart"
+  },
+  "Violet Controller": {
+    "prefix": "rcontroller",
+    "body": [
+      "type ${1:MyController} struct{}",
+      "",
+      "func (c *${1:MyController}) OnStart() {",
+      "\t$2",
+      "}",
+      "",
+      "// violet.RegisterController(\"${1:MyController}\", &${1:MyController}{})"
+    ],
+    "description": "Create a Violet client controller"
+  },
+  "Violet Typed Event": {
+    "prefix": "revent",
+    "body": [
+      "${1:ev} := violet.NewEvent[${2:int}](\"${3:EventName}\")"
+    ],
+    "description": "Create a typed Violet RemoteEvent"
+  },
+  "Violet Typed Function": {
+    "prefix": "rfunc",
+    "body": [
+      "${1:fn} := violet.NewFunction[${2:string}, ${3:bool}](\"${4:FuncName}\")"
+    ],
+    "description": "Create a typed Violet RemoteFunction"
+  },
+  "Violet Component": {
+    "prefix": "rcomp",
+    "body": [
+      "type ${1:MyComponent} struct {",
+      "\tTarget *rbx.Instance",
+      "}",
+      "",
+      "func (c *${1:MyComponent}) OnStart() {",
+      "\t$2",
+      "}",
+      "",
+      "func (c *${1:MyComponent}) Destroy() {",
+      "\t$3",
+      "}"
+    ],
+    "description": "Create a Violet CollectionService tag component"
+  }
+}

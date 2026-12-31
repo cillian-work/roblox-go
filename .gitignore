@@ -1,0 +1,7 @@
+# Compiled binaries & packages
+*.exe
+*.vsix
+node_modules/
+
+# Cached Roblox API dump (regenerate with cmd/rbxgen)
+api-dump.json

@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build release binaries
+        run: |
+          mkdir -p dist
+          GOOS=windows GOARCH=amd64 go build -o dist/rbxgoc-windows-amd64.exe ./cmd/rbxgoc
+          GOOS=linux GOARCH=amd64 go build -o dist/rbxgoc-linux-amd64 ./cmd/rbxgoc
+          GOOS=darwin GOARCH=arm64 go build -o dist/rbxgoc-darwin-arm64 ./cmd/rbxgoc
+          GOOS=windows GOARCH=amd64 go build -o dist/rbxgen-windows-amd64.exe ./cmd/rbxgen
+          GOOS=windows GOARCH=amd64 go build -o dist/rbxdgen-windows-amd64.exe ./cmd/rbxdgen
+      - name: Package VS Code extension
+        run: |
+          cd vscode-roblox-go
+          npx --yes @vscode/vsce package --allow-missing-repository
+          mv *.vsix ../dist/
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

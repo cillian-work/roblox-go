@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test -v ./...
+      - name: Build CLI (Linux)
+        run: go build -o rbxgoc ./cmd/rbxgoc
+      - name: Build CLI (Windows)
+        run: GOOS=windows GOARCH=amd64 go build -o rbxgoc.exe ./cmd/rbxgoc
+      - name: Build CLI (macOS)
+        run: GOOS=darwin GOARCH=arm64 go build -o rbxgoc-darwin ./cmd/rbxgoc
+      - name: Compile examples
+        run: |
+          ./rbxgoc build -check -src examples/basic/src -out examples/basic/out
+          ./rbxgoc build -check -src examples/violet/src -out examples/violet/out
