@@ -1,6 +1,6 @@
 package rbxapi
 
-import "github.com/roblox-go/roblox-go/pkg/rbx"
+import "github.com/cillian-work/roblox-go/pkg/rbx"
 
 type RBXScriptSignal = rbx.RBXScriptSignal
 type RBXScriptConnection = rbx.RBXScriptConnection

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/roblox-go/roblox-go/pkg/rbx"
-	"github.com/roblox-go/roblox-go/pkg/rbxapi"
+	"github.com/cillian-work/roblox-go/pkg/rbx"
+	"github.com/cillian-work/roblox-go/pkg/rbxapi"
 )
 
 type RadarCanvas struct {

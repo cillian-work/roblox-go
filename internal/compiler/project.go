@@ -264,7 +264,7 @@ func InitProject(targetDir string) error {
 
 import (
 	"fmt"
-	"github.com/roblox-go/roblox-go/pkg/rbx"
+	"github.com/cillian-work/roblox-go/pkg/rbx"
 )
 
 func main() {
@@ -279,7 +279,7 @@ func main() {
 
 import (
 	"fmt"
-	"github.com/roblox-go/roblox-go/pkg/rbx"
+	"github.com/cillian-work/roblox-go/pkg/rbx"
 )
 
 func main() {

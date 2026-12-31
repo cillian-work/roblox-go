@@ -7,7 +7,7 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/roblox-go/roblox-go/internal/compiler"
+	"github.com/cillian-work/roblox-go/internal/compiler"
 )
 
 const version = "0.4.0"

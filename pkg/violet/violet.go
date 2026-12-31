@@ -1,6 +1,6 @@
 package violet
 
-import "github.com/roblox-go/roblox-go/pkg/rbx"
+import "github.com/cillian-work/roblox-go/pkg/rbx"
 
 type Initializable interface {
 	OnInit()

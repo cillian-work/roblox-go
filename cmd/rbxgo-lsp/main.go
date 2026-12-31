@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/roblox-go/roblox-go/internal/compiler"
+	"github.com/cillian-work/roblox-go/internal/compiler"
 )
 
 type rpcRequest struct {

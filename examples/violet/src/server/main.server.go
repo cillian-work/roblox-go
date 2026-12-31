@@ -2,8 +2,8 @@ package main
 
 import (
 	"fmt"
-	"github.com/roblox-go/roblox-go/pkg/violet"
-	"github.com/roblox-go/roblox-go/pkg/rbx"
+	"github.com/cillian-work/roblox-go/pkg/violet"
+	"github.com/cillian-work/roblox-go/pkg/rbx"
 )
 
 type CoinService struct {

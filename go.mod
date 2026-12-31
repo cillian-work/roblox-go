@@ -1,3 +1,3 @@
-module github.com/roblox-go/roblox-go
+module github.com/cillian-work/roblox-go
 
 go 1.26
