@@ -1,3 +1,4 @@
+-- Compiled with roblox-go (rbxgoc)
 
 local RadarCanvas = {}
 RadarCanvas.__index = RadarCanvas

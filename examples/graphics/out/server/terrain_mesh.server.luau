@@ -1,3 +1,4 @@
+-- Compiled with roblox-go (rbxgoc)
 local RuntimeLib = require(game:GetService("ReplicatedStorage"):WaitForChild("include"):WaitForChild("RuntimeLib"))
 
 local WaveMesh = {}

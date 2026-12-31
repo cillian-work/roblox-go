@@ -18,8 +18,12 @@ jobs:
         run: go vet ./...
       - name: Test
         run: go test -v ./...
-      - name: Build CLI (Linux)
-        run: go build -o rbxgoc ./cmd/rbxgoc
+      - name: Build CLIs (Linux)
+        run: |
+          go build -o rbxgoc ./cmd/rbxgoc
+          go build -o rbxgo-lsp ./cmd/rbxgo-lsp
+          go build -o rbxgen ./cmd/rbxgen
+          go build -o rbxdgen ./cmd/rbxdgen
       - name: Build CLI (Windows)
         run: GOOS=windows GOARCH=amd64 go build -o rbxgoc.exe ./cmd/rbxgoc
       - name: Build CLI (macOS)
@@ -28,3 +32,4 @@ jobs:
         run: |
           ./rbxgoc build -check -src examples/basic/src -out examples/basic/out
           ./rbxgoc build -check -src examples/violet/src -out examples/violet/out
+          ./rbxgoc build -check -src examples/graphics/src -out examples/graphics/out

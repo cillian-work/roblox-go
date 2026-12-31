@@ -1,3 +1,4 @@
+-- Compiled with roblox-go (rbxgoc)
 
 local HttpService = game:GetService("HttpService")
 

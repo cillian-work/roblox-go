@@ -1,3 +1,4 @@
+-- Compiled with roblox-go (rbxgoc)
 
 local function WaveHeight(x, z, t)
 	local w1 = math.sin(x * 0.45 + t * 1.8) * 1.4
