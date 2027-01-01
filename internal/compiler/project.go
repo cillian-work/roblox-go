@@ -92,17 +92,16 @@ func BuildProject(opts BuildOptions) (*BuildSummary, error) {
 		return nil, err
 	}
 
-	if anyNeedsLib {
-		runtimePath := filepath.Join(opts.OutDir, "include", "RuntimeLib.luau")
-		if err := os.MkdirAll(filepath.Dir(runtimePath), 0o755); err != nil {
-			return nil, err
-		}
-		if err := os.WriteFile(runtimePath, []byte(RuntimeLibSource), 0o644); err != nil {
-			return nil, err
-		}
-		summary.RuntimeEmitted = true
-		summary.Outputs = append(summary.Outputs, runtimePath)
+	runtimePath := filepath.Join(opts.OutDir, "include", "RuntimeLib.luau")
+	if err := os.MkdirAll(filepath.Dir(runtimePath), 0o755); err != nil {
+		return nil, err
 	}
+	if err := os.WriteFile(runtimePath, []byte(RuntimeLibSource), 0o644); err != nil {
+		return nil, err
+	}
+	summary.RuntimeEmitted = true
+	summary.Outputs = append(summary.Outputs, runtimePath)
+	_ = anyNeedsLib
 
 	return summary, nil
 }
