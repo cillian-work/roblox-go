@@ -297,6 +297,7 @@ func Greeting(name string) string {
 `
 
 	files := map[string]string{
+		filepath.Join(targetDir, "go.mod"):                          fmt.Sprintf("module %s\n\ngo 1.26\n", projectName),
 		filepath.Join(targetDir, "default.project.json"):            rojoJSON,
 		filepath.Join(targetDir, "src", "server", "main.server.go"): serverGo,
 		filepath.Join(targetDir, "src", "client", "main.client.go"): clientGo,

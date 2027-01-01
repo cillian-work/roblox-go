@@ -4,7 +4,11 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"io"
+	"io/fs"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -85,14 +89,98 @@ var luauHoverMap = map[string]string{
 	"Start":                   "`RuntimeLib.violet.start()`",
 }
 
+type localSymbol struct {
+	name   string
+	pkg    string
+	file   string
+	detail string
+}
+
 type docState struct {
-	docs map[string]string
+	root    string
+	docs    map[string]string
+	symbols map[string]localSymbol
+}
+
+func (s *docState) scanWorkspace() {
+	s.symbols = make(map[string]localSymbol)
+	if s.root == "" {
+		return
+	}
+	fset := token.NewFileSet()
+	_ = filepath.WalkDir(s.root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if d.IsDir() {
+			if d.Name() == ".git" || d.Name() == "out" || d.Name() == "node_modules" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasSuffix(d.Name(), ".go") || strings.HasSuffix(d.Name(), "_test.go") {
+			return nil
+		}
+		file, err := parser.ParseFile(fset, path, nil, 0)
+		if err != nil {
+			return nil
+		}
+		pkg := file.Name.Name
+		base := strings.TrimSuffix(d.Name(), ".go")
+		for _, decl := range file.Decls {
+			if fn, ok := decl.(*ast.FuncDecl); ok && fn.Recv == nil && fn.Name.IsExported() {
+				var params []string
+				if fn.Type.Params != nil {
+					for _, fl := range fn.Type.Params.List {
+						for _, n := range fl.Names {
+							params = append(params, fmt.Sprintf("%s %s", n.Name, exprString(fl.Type)))
+						}
+					}
+				}
+				sig := fmt.Sprintf("func %s.%s(%s)", pkg, fn.Name.Name, strings.Join(params, ", "))
+				if fn.Type.Results != nil && len(fn.Type.Results.List) > 0 {
+					var rets []string
+					for _, fl := range fn.Type.Results.List {
+						rets = append(rets, exprString(fl.Type))
+					}
+					sig += " " + strings.Join(rets, ", ")
+				}
+				s.symbols[fn.Name.Name] = localSymbol{
+					name:   fn.Name.Name,
+					pkg:    base,
+					file:   path,
+					detail: sig,
+				}
+			}
+		}
+		return nil
+	})
+}
+
+func exprString(e ast.Expr) string {
+	switch t := e.(type) {
+	case *ast.Ident:
+		return t.Name
+	case *ast.StarExpr:
+		return "*" + exprString(t.X)
+	case *ast.ArrayType:
+		return "[]" + exprString(t.Elt)
+	case *ast.MapType:
+		return "map[" + exprString(t.Key) + "]" + exprString(t.Value)
+	case *ast.SelectorExpr:
+		return exprString(t.X) + "." + t.Sel.Name
+	default:
+		return "any"
+	}
 }
 
 func main() {
 	reader := bufio.NewReader(os.Stdin)
 	writer := bufio.NewWriter(os.Stdout)
-	state := &docState{docs: make(map[string]string)}
+	state := &docState{
+		docs:    make(map[string]string),
+		symbols: make(map[string]localSymbol),
+	}
 
 	for {
 		body, err := readMessage(reader)
@@ -150,6 +238,13 @@ func writeMessage(w *bufio.Writer, v any) {
 func handleRequest(w *bufio.Writer, state *docState, req rpcRequest) {
 	switch req.Method {
 	case "initialize":
+		var initP struct {
+			RootURI string `json:"rootUri"`
+		}
+		if json.Unmarshal(req.Params, &initP) == nil && initP.RootURI != "" {
+			state.root = uriToPath(initP.RootURI)
+			state.scanWorkspace()
+		}
 		writeMessage(w, rpcResponse{
 			JSONRPC: "2.0",
 			ID:      req.ID,
@@ -234,14 +329,35 @@ func handleRequest(w *bufio.Writer, state *docState, req rpcRequest) {
 			})
 			return
 		}
+		if sym, ok := state.symbols[word]; ok {
+			writeMessage(w, rpcResponse{
+				JSONRPC: "2.0",
+				ID:      req.ID,
+				Result: map[string]any{
+					"contents": map[string]string{
+						"kind":  "markdown",
+						"value": fmt.Sprintf("**Local package (`%s`)**\n\n```go\n%s\n```\n\nDefined in `%s`", sym.pkg, sym.detail, filepath.Base(sym.file)),
+					},
+				},
+			})
+			return
+		}
 		writeMessage(w, rpcResponse{JSONRPC: "2.0", ID: req.ID, Result: nil})
 	case "textDocument/completion":
+		state.scanWorkspace()
 		var items []map[string]any
 		for name, detail := range luauHoverMap {
 			items = append(items, map[string]any{
 				"label":  name,
 				"kind":   3,
 				"detail": "Luau: " + strings.Trim(detail, "`"),
+			})
+		}
+		for _, sym := range state.symbols {
+			items = append(items, map[string]any{
+				"label":  sym.name,
+				"kind":   3,
+				"detail": sym.detail,
 			})
 		}
 		writeMessage(w, rpcResponse{
